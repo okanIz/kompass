@@ -17,13 +17,22 @@ function juenger(a: string, b: string): boolean {
   return Date.parse(a) > Date.parse(b);
 }
 
+/** Zeitstempel vom Server (etwa „…+00:00“) in die gleiche Form wie lokal bringen. */
+function normalisieren(z: Record<string, unknown>): Record<string, unknown> {
+  const n: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(z)) {
+    n[k] = typeof v === 'string' && k.endsWith('_am') && v.includes('T') && !Number.isNaN(Date.parse(v)) ? new Date(v).toISOString() : v;
+  }
+  return n;
+}
+
 /** Führt eine entfernte Zeile lokal zusammen: die jüngste Änderung nach aktualisiert_am gewinnt. */
 export async function zusammenfuehren(d: KompassDB, tabelle: TabellenName, zeilen: Zeile[]): Promise<number> {
   const tab = d[tabelle] as unknown as import('dexie').Table<Zeile, string>;
   let geaendert = 0;
   await d.transaction('rw', tab, async () => {
     for (const roh of zeilen) {
-      const { user_id: _u, server_geaendert_am: _s, ...z } = roh as Zeile & { user_id?: string };
+      const { user_id: _u, server_geaendert_am: _s, ...z } = normalisieren(roh) as Zeile & { user_id?: string };
       const lokal = await tab.get(z.id);
       if (!lokal || juenger(z.aktualisiert_am, lokal.aktualisiert_am)) {
         await tab.put(z as Zeile);

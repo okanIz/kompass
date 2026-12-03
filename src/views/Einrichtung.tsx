@@ -49,7 +49,14 @@ export function Einrichtung() {
 
   const abschliessen = async () => {
     setLaeuft(true);
-    const r = startdatensaetze(d, heute, jetzt().toISOString(), (x) => datensatz(x as object), einstellung);
+    // Reihenfolge der Eingabe erhalten: jeder Datensatz eine Millisekunde später angelegt
+    const start = jetzt().getTime();
+    let n = 0;
+    const neu = <T,>(x: object): T => {
+      const t = new Date(start + n++).toISOString();
+      return { ...datensatz<T>(x), erstellt_am: t, aktualisiert_am: t };
+    };
+    const r = startdatensaetze(d, heute, jetzt().toISOString(), neu, einstellung);
     await speichern('zielbild', r.zielbild);
     await speichern('bereich', r.bereiche);
     await speichern('etappe', r.etappen);

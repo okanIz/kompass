@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { datenbankOeffnen, type KompassDB } from './db';
 import { alle, anlegen, GesperrtFehler, loeschen, speichern } from './speicher';
-import { SpeicherFern, synchronisieren } from './sync';
+import { SpeicherFern, synchronisieren, zusammenfuehren } from './sync';
 import { exportieren, exportPruefen, importieren, istLeer } from './austausch';
 import { uhrSetzen } from './uhr';
 import { TABELLEN } from './typen';
@@ -79,6 +79,17 @@ describe('Synchronisation', () => {
     await synchronisieren(iphone, fern);
     expect((await synchronisieren(pc, fern)).geholt).toBe(1);
     expect((await synchronisieren(pc, fern)).geholt).toBe(0);
+  });
+});
+
+describe('Zeitstempel vom Server', () => {
+  it('werden vereinheitlicht, Datumsfelder bleiben', async () => {
+    const d = neueDb();
+    const a = { ...inbox('x'), aktualisiert_am: '2026-12-03T10:00:00.5+00:00', nachfassen_am: '2026-12-10' };
+    await zusammenfuehren(d, 'aufgabe', [a as never]);
+    const z = (await d.aufgabe.get(a.id))!;
+    expect(z.aktualisiert_am).toBe('2026-12-03T10:00:00.500Z');
+    expect(z.nachfassen_am).toBe('2026-12-10');
   });
 });
 

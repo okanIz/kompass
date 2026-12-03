@@ -49,7 +49,11 @@ async function ladeAlles(): Promise<Daten> {
     ziele: lebt(ziele),
     projekte: lebt(projekte).sort((a, b) => a.erstellt_am.localeCompare(b.erstellt_am)),
     aufgaben: lebt(aufgaben).sort((a, b) => a.erstellt_am.localeCompare(b.erstellt_am)),
-    gewohnheiten: lebt(gewohnheiten).sort((a, b) => a.erstellt_am.localeCompare(b.erstellt_am)),
+    gewohnheiten: lebt(gewohnheiten).sort(
+      (a, b) =>
+        (bereiche.find((x) => x.id === a.bereich_id)?.reihenfolge ?? 9) - (bereiche.find((x) => x.id === b.bereich_id)?.reihenfolge ?? 9) ||
+        a.erstellt_am.localeCompare(b.erstellt_am),
+    ),
     eintraege: lebt(eintraege),
     bloecke: lebt(bloecke),
     ausnahmen: lebt(ausnahmen),
