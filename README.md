@@ -40,8 +40,8 @@ Das Skript legt alle Tabellen an und schaltet Row Level Security ein, sodass jed
 
 Kompass meldet dich mit einem Code aus der E-Mail an, nicht mit einem Link. Ein Link würde auf dem iPhone in Safari statt in der installierten App landen.
 
-1. Öffne **Authentication**, dann **Emails** (oder **Email Templates**), dann **Magic Link**.
-2. Ersetze den Inhalt durch:
+1. Öffne **Authentication**, dann **Emails** (oder **Email Templates**). Ändere dort **zwei** Vorlagen: **Confirm signup** (wird bei der allerersten Anmeldung verschickt, wenn dein Konto angelegt wird) und **Magic Link** (bei jeder weiteren Anmeldung).
+2. Ersetze bei beiden den Inhalt durch:
 
    ```html
    <h2>Dein Code für Kompass</h2>
@@ -180,7 +180,7 @@ In ein leeres Konto importiert, stellt der Export alle Daten vollständig wieder
 
 - **Pausieren:** Ein Projekt ohne Aktivität über 7 Tage wird pausiert. Wenn du Kompass täglich nutzt, passiert das nicht. Nach einem Urlaub: auf supabase.com einloggen und **Restore project** klicken. Bis dahin arbeitet Kompass lokal weiter und gleicht danach ab.
 - **Speicher:** 500 MB Datenbank. Kompass braucht davon wenige Megabyte pro Jahr.
-- **E-Mails:** Der eingebaute E-Mail-Versand schickt nur wenige Mails pro Stunde. Für zwei Anmeldungen reicht das. Kommt kein Code, warte ein paar Minuten.
+- **E-Mails:** Der eingebaute E-Mail-Versand schickt nur etwa 2 Mails pro Stunde. Für die Anmeldung auf zwei Geräten reicht das. Kommt kein Code oder meldet Kompass „Zu viele Versuche“, warte bis zu einer Stunde. Schau auch im Spam-Ordner nach.
 - **Backups:** Der kostenlose Tarif hat keine automatischen Backups, die du selbst wiederherstellen kannst. Deshalb der Export. Ein automatisches wöchentliches Backup kommt in Phase 2.
 - **Höchstens 2 aktive Projekte** pro Organisation.
 

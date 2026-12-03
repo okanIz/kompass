@@ -14,7 +14,7 @@ export function Anmeldung() {
     setFehler('');
     const { error } = await supabase().auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
     setLaeuft(false);
-    if (error) return setFehler(error.message.includes('rate') ? 'Zu viele Versuche. Warte ein paar Minuten.' : `Das hat nicht geklappt: ${error.message}`);
+    if (error) return setFehler(error.message.includes('rate') ? 'Zu viele Versuche. Supabase verschickt nur etwa 2 Mails pro Stunde. Versuche es später noch einmal.' : `Das hat nicht geklappt: ${error.message}`);
     localStorage.setItem('kompass-email', email.trim());
     setGesendet(true);
   };
@@ -37,7 +37,7 @@ export function Anmeldung() {
         </form>
       ) : (
         <form onSubmit={(e) => { e.preventDefault(); void pruefen(); }}>
-          <p>Wir haben dir einen Code an {email} geschickt.</p>
+          <p>Wir haben dir einen Code an {email} geschickt. Schau auch im Spam-Ordner nach.</p>
           <label className="feld">
             <span>Code aus der E-Mail</span>
             <input className="eingabe" inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} style={{ fontSize: '1.4rem', letterSpacing: '0.2em' }} />
