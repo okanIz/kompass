@@ -1,7 +1,7 @@
 // Abläufe der App: verbinden Fachlogik und Speicher.
 import { alsBonusEinplanen, alsPrioritaetEinplanen, erledigen, naechsterSchritt, wiederOeffnen } from '../domain/aufgaben';
 import { ampelAus } from '../domain/ampel';
-import { datumBerlin } from '../domain/kalender';
+import { datumBerlin, plusTage } from '../domain/kalender';
 import { db } from './db';
 import { alle, anlegen, loeschen, speichern } from './speicher';
 import type { Aufgabe, Block, EintragArt, Gewohnheit, Projekt, Tag } from './typen';
@@ -59,8 +59,20 @@ export interface EinplanenOptionen {
   minuten?: number | null;
 }
 
+let warteschlange: Promise<unknown> = Promise.resolve();
+/** Führt Abläufe nacheinander aus, damit zwei schnelle Einplanungen nicht denselben Rang bekommen. */
+function nacheinander<T>(f: () => Promise<T>): Promise<T> {
+  const p = warteschlange.then(f, f);
+  warteschlange = p.catch(() => undefined);
+  return p;
+}
+
 /** Einplanen. Ist der Tag schon voll, landet die Aufgabe im Bonus. Gibt zurück, ob sie im Bonus landete. */
-export async function einplanen(a: Aufgabe, o: EinplanenOptionen): Promise<boolean> {
+export function einplanen(a: Aufgabe, o: EinplanenOptionen): Promise<boolean> {
+  return nacheinander(() => einplanenJetzt(a, o));
+}
+
+async function einplanenJetzt(a: Aufgabe, o: EinplanenOptionen): Promise<boolean> {
   const mitFeldern: Aufgabe = {
     ...a,
     bereich_id: o.bereich_id !== undefined ? o.bereich_id : a.bereich_id,
@@ -180,4 +192,13 @@ export async function blockAusnahme(b: Block, datum: string, aktion: 'entfaellt'
 
 export function heute(): string {
   return datumBerlin(jetzt());
+}
+
+/** Ein fälliges „Warten auf“ als Priorität: eigene Aufgabe zum Nachfassen, das Warten läuft eine Woche weiter. */
+export async function nachfassenEinplanen(a: Aufgabe, datum: string) {
+  await speichern('aufgabe', { ...a, nachfassen_am: plusTage(datum, 7) });
+  await einplanen(neueAufgabe(`Nachfassen: ${a.titel}${a.warten_auf ? ` (${a.warten_auf})` : ''}`, { projekt_id: a.projekt_id, bereich_id: a.bereich_id }), {
+    datum,
+    prioritaet: true,
+  });
 }

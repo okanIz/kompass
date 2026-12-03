@@ -18,10 +18,14 @@ export function beiAenderung(f: () => void): () => void {
   return () => beobachter.delete(f);
 }
 
-export function anlegen<K extends TabellenName>(tabelle: K, felder: Neu<Tabellen[K]>): Tabellen[K] {
+/** Neuer Datensatz mit id und Zeitstempeln. */
+export function datensatz<T>(felder: object): T {
   const t = jetzt().toISOString();
-  void tabelle;
-  return { id: neueId(), erstellt_am: t, aktualisiert_am: t, geloescht_am: null, ...felder } as Tabellen[K];
+  return { id: neueId(), erstellt_am: t, aktualisiert_am: t, geloescht_am: null, ...felder } as T;
+}
+
+export function anlegen<K extends TabellenName>(_tabelle: K, felder: Neu<Tabellen[K]>): Tabellen[K] {
+  return datensatz<Tabellen[K]>(felder);
 }
 
 /** Zeitstempel, der sicher jünger ist als der bisherige des Datensatzes. */
