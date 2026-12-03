@@ -36,21 +36,18 @@ Das Projekt `fgflhxaxlemvaevnwbch` ist schon angelegt. Es fehlen nur noch vier S
 
 Das Skript legt alle Tabellen an und schaltet Row Level Security ein, sodass jedes Konto nur seine eigenen Daten sieht. Außerdem richtet es den Endpunkt für den Kurzbefehl ein. Du kannst es gefahrlos erneut ausführen.
 
-### 1.3 Anmeldung per Code einstellen
+### 1.3 Anmeldung
 
-Kompass meldet dich mit einem Code aus der E-Mail an, nicht mit einem Link. Ein Link würde auf dem iPhone in Safari statt in der installierten App landen.
+Kompass meldet dich mit E-Mail-Adresse und Passwort an, einmal pro Gerät. Danach bleibst du angemeldet. Ein Code per E-Mail ist im kostenlosen Tarif nicht möglich, weil Supabase dort die Mail-Vorlagen nicht ändern lässt.
 
-1. Öffne **Authentication**, dann **Emails** (oder **Email Templates**). Ändere dort **zwei** Vorlagen: **Confirm signup** (wird bei der allerersten Anmeldung verschickt, wenn dein Konto angelegt wird) und **Magic Link** (bei jeder weiteren Anmeldung).
-2. Ersetze bei beiden den Inhalt durch:
+Unter **Authentication**, dann **URL Configuration**, ist bei **Site URL** `https://okaniz.github.io/kompass/` eingetragen. Dahin führen die Links aus den Mails von Supabase.
 
-   ```html
-   <h2>Dein Code für Kompass</h2>
-   <p>{{ .Token }}</p>
-   <p>Der Code gilt eine Stunde.</p>
-   ```
+**Erstes Mal:**
 
-3. Speichern.
-4. Unter **Authentication**, dann **URL Configuration**, trägst du bei **Site URL** `https://okaniz.github.io/kompass/` ein.
+- **Noch kein Konto:** Tippe auf **Erstes Mal hier? Konto anlegen**, gib E-Mail-Adresse und Passwort ein und bestätige einmal den Link aus der Mail, egal auf welchem Gerät.
+- **Konto ohne Passwort**, etwa aus einem früheren Versuch mit Code: Tippe auf **Passwort vergessen oder noch keins gesetzt**. Öffne den Link aus der Mail und setze dort dein Passwort.
+
+Danach meldest du dich in der App auf dem Home-Bildschirm und in der Windows-App mit E-Mail-Adresse und Passwort an. Am besten speicherst du das Passwort im iCloud-Schlüsselbund bzw. im Passwort-Manager deines Browsers.
 
 ### 1.4 Nach der ersten Anmeldung: Registrierung schließen
 
@@ -81,7 +78,7 @@ Das Repository muss öffentlich sein, damit GitHub Pages im kostenlosen Tarif fu
 
 1. Öffne https://okaniz.github.io/kompass/ in **Safari**.
 2. Tippe auf **Teilen**, dann **Zum Home-Bildschirm**, dann **Hinzufügen**.
-3. Öffne Kompass vom Home-Bildschirm und melde dich mit deiner E-Mail-Adresse und dem Code an.
+3. Öffne Kompass vom Home-Bildschirm und melde dich mit E-Mail-Adresse und Passwort an.
 
 Melde dich in der installierten App an, nicht in Safari, denn beide haben getrennte Speicher. Danach bleibst du dauerhaft angemeldet.
 
@@ -180,7 +177,7 @@ In ein leeres Konto importiert, stellt der Export alle Daten vollständig wieder
 
 - **Pausieren:** Ein Projekt ohne Aktivität über 7 Tage wird pausiert. Wenn du Kompass täglich nutzt, passiert das nicht. Nach einem Urlaub: auf supabase.com einloggen und **Restore project** klicken. Bis dahin arbeitet Kompass lokal weiter und gleicht danach ab.
 - **Speicher:** 500 MB Datenbank. Kompass braucht davon wenige Megabyte pro Jahr.
-- **E-Mails:** Der eingebaute E-Mail-Versand schickt nur etwa 2 Mails pro Stunde. Für die Anmeldung auf zwei Geräten reicht das. Kommt kein Code oder meldet Kompass „Zu viele Versuche“, warte bis zu einer Stunde. Schau auch im Spam-Ordner nach.
+- **E-Mails:** Der eingebaute E-Mail-Versand schickt nur etwa 2 Mails pro Stunde, und die Vorlagen lassen sich nicht ändern. Kompass braucht Mails nur zum Bestätigen des Kontos und zum Zurücksetzen des Passworts. Kommt keine Mail, warte bis zu einer Stunde und schau im Spam-Ordner nach.
 - **Backups:** Der kostenlose Tarif hat keine automatischen Backups, die du selbst wiederherstellen kannst. Deshalb der Export. Ein automatisches wöchentliches Backup kommt in Phase 2.
 - **Höchstens 2 aktive Projekte** pro Organisation.
 

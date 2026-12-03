@@ -6,7 +6,7 @@ import { offeneEntscheidungen } from './domain/entscheidungen';
 import { DatenAnbieter, useDaten, useJetzt } from './ui/daten';
 import { SymbolEinstellungen, SymbolGewohnheit, SymbolHeute, SymbolInbox, SymbolKompass, SymbolMikrofon, SymbolProjekte, SymbolRueckblick, SymbolWoche } from './ui/symbole';
 import { useWeg } from './ui/weg';
-import { Anmeldung } from './views/Anmeldung';
+import { Anmeldung, NeuesPasswort } from './views/Anmeldung';
 import { Einrichtung } from './views/Einrichtung';
 import { Einstellungen } from './views/Einstellungen';
 import { Gewohnheiten } from './views/Gewohnheiten';
@@ -21,16 +21,21 @@ import { Wochenrueckblick } from './views/Wochenrueckblick';
 
 export function App() {
   const [angemeldet, setAngemeldet] = useState<boolean | null>(MIT_SERVER ? null : true);
+  const [passwortNeu, setPasswortNeu] = useState(() => /type=recovery/.test(window.location.hash));
   useEffect(() => {
     if (!MIT_SERVER) return;
     supabase().auth.getSession().then(({ data }) => setAngemeldet(!!data.session));
-    const { data } = supabase().auth.onAuthStateChange((_e, s) => setAngemeldet(!!s));
+    const { data } = supabase().auth.onAuthStateChange((e, s) => {
+      setAngemeldet(!!s);
+      if (e === 'PASSWORD_RECOVERY') setPasswortNeu(true);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
   useEffect(() => {
     if (angemeldet) syncStarten();
   }, [angemeldet]);
   if (angemeldet === null) return null;
+  if (passwortNeu && angemeldet) return <NeuesPasswort fertig={() => { setPasswortNeu(false); window.location.hash = '/'; }} />;
   if (!angemeldet) return <Anmeldung />;
   return (
     <DatenAnbieter>

@@ -17,7 +17,7 @@ let client: SupabaseClient | null = null;
 export function supabase(): SupabaseClient {
   if (!client) {
     client = createClient(URL!, SCHLUESSEL!, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'kompass-anmeldung' },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit', storageKey: 'kompass-anmeldung' },
     });
   }
   return client;
@@ -47,6 +47,9 @@ export const supabaseFern: Fernspeicher = {
     return alle;
   },
 };
+
+/** Adresse der App, für Links in E-Mails von Supabase. */
+export const APP_ADRESSE = `${window.location.origin}${import.meta.env.BASE_URL}`;
 
 export type SyncStatus = 'lokal' | 'offline' | 'laeuft' | 'synchron' | 'fehler';
 
